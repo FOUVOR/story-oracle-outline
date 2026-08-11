@@ -4,7 +4,6 @@ import { addTemplate, deleteTemplate, deriveTemplateName, getTemplates, importTe
 import { handleTagFix } from './message-actions.js';
 import { LOG_PREFIX, OUTLINE_INCLUDE_ALL_CHAT_KEY } from './constants.js';
 import { showToast } from './toast.js';
-import { readFileAsDataUrl, renderImageChipInto, setPendingImage, setRefresh } from './image-attach.js';
 
 function refreshTemplateSelector() {
   const select = document.getElementById('so-outline-template-select');
@@ -216,36 +215,6 @@ function initTemplateManager() {
   refreshTemplateSelector();
 }
 
-function initImageAttach(barEl) {
-  const attachBtn = barEl.querySelector('#so-outline-image-attach');
-  if (!attachBtn) return;
-  const fileInput = document.createElement('input');
-  fileInput.type = 'file';
-  fileInput.accept = 'image/*';
-  fileInput.style.display = 'none';
-  barEl.appendChild(fileInput);
-  attachBtn.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files && fileInput.files[0];
-    fileInput.value = '';
-    if (!file) return;
-    try {
-      const dataUrl = await readFileAsDataUrl(file);
-      setPendingImage({ dataUrl, name: file.name });
-      if (file.size > 10 * 1024 * 1024) {
-        showToast('图片较大（约 ' + Math.round(file.size / 1048576) + 'MB），部分后端可能拒收；若模型读不到图片，请换更小的图', 'warning');
-      } else {
-        showToast('已附加图片：' + file.name, 'success');
-      }
-    } catch (e) {
-      console.warn(LOG_PREFIX + '图片读取失败:', e);
-      showToast('图片读取失败', 'error');
-    }
-  });
-  setRefresh(() => renderImageChipInto(document.getElementById('so-outline-image-chip')));
-  renderImageChipInto(document.getElementById('so-outline-image-chip'));
-}
-
 export function buildOutlineBar(barEl, api) {
   barEl.innerHTML =
     '<div class="so-outline-template-selector">' +
@@ -259,13 +228,8 @@ export function buildOutlineBar(barEl, api) {
     '<label class="so-checkbox-field"><input type="checkbox" id="so-outline-use-preset"><span>套用补全预设(跟参谋模式同理)</span></label>' +
     '<button type="button" class="so-outline-mini-btn" id="so-outline-fix-tags" title="为AI回复补充或修正标签"><i class="fa-solid fa-tags"></i> 标签补充(仅限最新一楼)</button>' +
     '</div>' +
-    '<div class="so-outline-row so-outline-action-row">' +
-    '<button type="button" class="so-outline-mini-btn" id="so-outline-image-attach" title="给本条消息附加一张图片（模型/后端需支持视觉）"><i class="fa-solid fa-image"></i> 附图</button>' +
-    '<span id="so-outline-image-chip" class="so-outline-image-chip" style="display:none"></span>' +
-    '</div>' +
     '</div>';
   initTemplateManager();
-  initImageAttach(barEl);
   const includeAllCheckbox = barEl.querySelector('#so-outline-include-all-chat');
   if (includeAllCheckbox) {
     try { includeAllCheckbox.checked = localStorage.getItem(OUTLINE_INCLUDE_ALL_CHAT_KEY) === 'true'; } catch (e) { /* ignore */ }

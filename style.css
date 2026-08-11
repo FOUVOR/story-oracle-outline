@@ -138,45 +138,46 @@
   white-space: nowrap;
 }
 
-.so-outline-image-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  padding: 3px 6px;
-  border: 1px solid color-mix(in srgb, var(--so-outline-accent) 40%, transparent);
-  background: color-mix(in srgb, var(--so-outline-accent) 8%, transparent);
-  border-radius: 8px;
-  font-size: 0.82em;
-  overflow: hidden;
+/* 标题栏：关闭窗口按钮固定在第一行最右侧。大纲按钮加入后标题栏图标增多，
+   本体 flex-wrap:wrap 会把末尾的 ✕ 挤到第二行——这里把它移出流式布局、
+   绝对定位到窗口右上角（本体 2026-07-23 防裁切注释仍成立：不裁、可点）。 */
+#so-window #so-header {
+  position: relative;
 }
-.so-outline-image-thumb {
-  width: 28px;
-  height: 28px;
-  object-fit: cover;
-  border-radius: 5px;
-  flex: 0 0 auto;
+#so-window #so-header-btns {
+  padding-right: 44px;   /* 给绝对定位的 ✕ 留位，避免遮挡「清空对话」按钮 */
 }
-.so-outline-image-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 180px;
-}
-.so-outline-image-remove {
-  flex: 0 0 auto;
-  padding: 1px 6px;
+#so-window #so-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 5;
 }
 
-.so-main-image-attach-wrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 0 0 auto;
+/* ⋯ 菜单里的「附图」项：有附件时显示缩略图 + 移除钮 */
+.so-tools-image-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: cover;
+  margin-left: 4px;
 }
-/* 大纲模式用设置栏自己的附图按钮，主输入区的隐藏避免重复 */
-#so-window.so-outline-on .so-main-image-attach-wrap {
-  display: none;
+.so-tools-image-clear {
+  margin-left: 4px;
+  padding: 0 4px;
+  color: #f87171;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* 发送后渲染在用户聊天气泡里的图片（同网页端聊天） */
+.so-chat-image {
+  display: block;
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: 8px;
+  margin-top: 6px;
+  object-fit: cover;
 }
 
 #so-outline-template-form {

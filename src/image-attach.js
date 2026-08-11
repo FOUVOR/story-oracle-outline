@@ -1,8 +1,17 @@
-// 模块：图片附件状态
-// 作用：持有「下一条消息要附带的图片」（data URL），供大纲设置栏 / 主输入区 UI 与提示词构建共享。
-// 状态模块只依赖 DOM 的通用渲染（renderImageChipInto）；UI 各入口经 setRefresh 注册自己的重绘回调。
+// 模块：图片附件状态与发送解析
+// 作用：统一持有「待发图片」（data URL），并提供：
+//   - 附图入口（⋯ 菜单）与发送逻辑共用的状态；
+//   - resolveSendImage：发送时解析本条消息要带的图——优先当前待发附件，否则沿用「被回答的那条
+//     用户消息」上次发送的图（编辑输入 / 重试重新生成不丢图）；发送后把图记回该消息（内存
+//     WeakMap，不落盘，刷新页面即失效）。
 let pendingImage = null;      // { dataUrl, name } | null
+let unsafeEval = null;        // 本体 api.unsafe.eval 引用（读 convo 用）
 const refreshCbs = new Set();
+const entryImages = new WeakMap();   // convo 用户消息对象 → 该消息发送时的图片（仅内存）
+
+export function setUnsafeEval(fn) {
+  unsafeEval = typeof fn === 'function' ? fn : null;
+}
 
 export function getPendingImage() {
   return pendingImage;
@@ -45,21 +54,35 @@ export function readFileAsDataUrl(file) {
   });
 }
 
-// 通用附件条渲染：把当前待发图片画进指定 chip 容器（大纲栏与主输入区共用）。
-export function renderImageChipInto(chip) {
-  if (!chip) return;
-  const image = pendingImage;
-  if (!image || !image.dataUrl) {
-    chip.style.display = 'none';
-    chip.innerHTML = '';
-    return;
+// 解析本次发送应带的图：待发附件 > 该用户消息上次的图；并负责把图记回消息 + 渲染进气泡。
+// 返回 null 表示本条消息不带图（消息体保持原样）。
+export function resolveSendImage() {
+  let entry = null;
+  if (unsafeEval) {
+    try {
+      entry = unsafeEval('[...convo].reverse().find(e => e && e.role === "user") || null');
+    } catch (e) { entry = null; }
   }
-  chip.style.display = 'inline-flex';
-  const name = String(image.name || '图片').replace(/"/g, '&quot;');
-  chip.innerHTML =
-    '<img class="so-outline-image-thumb" src="' + image.dataUrl + '" alt="附件预览">' +
-    '<span class="so-outline-image-name" title="' + name + '">' + name + '</span>' +
-    '<button type="button" class="so-outline-mini-btn so-outline-image-remove" title="移除图片"><i class="fa-solid fa-xmark"></i></button>';
-  const removeBtn = chip.querySelector('.so-outline-image-remove');
-  if (removeBtn) removeBtn.addEventListener('click', () => setPendingImage(null));
+  let image = takePendingImage();
+  if (!image && entry && entryImages.has(entry)) image = entryImages.get(entry);
+  if (image && entry && !entryImages.has(entry)) entryImages.set(entry, image);
+  if (image) showImageInBubble(image);
+  return image;
+}
+
+// 把图片渲染进最新一条用户消息的气泡（幂等：同一气泡已有图则跳过，编辑/重试不会重复插入）。
+export function showImageInBubble(image) {
+  if (!image || !image.dataUrl) return;
+  const panel = document.querySelector('#so-messages');
+  if (!panel) return;
+  const bubbles = panel.querySelectorAll('.so-msg.so-user');
+  const last = bubbles[bubbles.length - 1];
+  if (!last) return;
+  const content = last.querySelector('.so-content') || last;
+  if (content.querySelector('.so-chat-image')) return;
+  const img = document.createElement('img');
+  img.className = 'so-chat-image';
+  img.src = image.dataUrl;
+  img.alt = image.name || '附件图片';
+  content.appendChild(img);
 }

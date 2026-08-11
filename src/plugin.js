@@ -8,6 +8,7 @@ import { registerMessageActions } from './message-actions.js';
 import { setStoryOracleApi } from './outline-inject.js';
 import { migrateFinalModeState } from './migrate-final-mode.js';
 import { injectMainChatImage } from './main-chat-image.js';
+import { setUnsafeEval } from './image-attach.js';
 
 export function registerOutlinePlugin(api) {
   setStoryOracleApi(api);
@@ -15,6 +16,7 @@ export function registerOutlinePlugin(api) {
     console.warn(LOG_PREFIX + '需要 Story Oracle Hook API v' + REQUIRED_API_VERSION + '，当前为 v' + (api && api.version) + '，跳过挂载。');
     return;
   }
+  setUnsafeEval(api.unsafe && typeof api.unsafe.eval === 'function' ? api.unsafe.eval : null);
 
   // 一次性迁移：把停留在旧最终模式的用户配置搬到本体 1.22.0 原生 directRawUrl 开关上。
   // 必须在 registerMode 之前跑——它只改本体 settings，与大纲模式注册无依赖，但越早还原连接配置越好。

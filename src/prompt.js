@@ -3,7 +3,7 @@
 // 最近对话记录，并排除「<角色>-剧情指导」世界书，最终返回 {system, messages}。
 import { LOG_PREFIX, OUTLINE_DEFAULT_SYSTEM_PROMPT } from './constants.js';
 import { getTemplate, selectedTemplateId } from './templates.js';
-import { takePendingImage } from './image-attach.js';
+import { resolveSendImage } from './image-attach.js';
 
 function getPresetSystemPrompt(api) {
   try {
@@ -209,7 +209,7 @@ function buildUserContent(userText, image) {
 
 function buildMessages(userText, api) {
   const includeAllChat = document.getElementById('so-outline-include-all-chat')?.checked;
-  const image = takePendingImage();   // 一次性附件：取走即清，防下一条消息误带
+  const image = resolveSendImage();   // 待发附件 > 同一条消息上次的图（编辑/重试不丢图）
   const userContent = buildUserContent(userText, image);
   if (!includeAllChat || !api.unsafe || typeof api.unsafe.eval !== 'function') {
     return [{ role: 'user', content: userContent }];
