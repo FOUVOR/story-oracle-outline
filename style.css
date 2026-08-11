@@ -1,0 +1,295 @@
+/* 故事神谕·大纲版插件样式 */
+:root {
+  --so-outline-accent: #4ade80;
+}
+
+#so-window.so-outline-on #so-header {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--so-outline-accent) 22%, transparent),
+    transparent
+  );
+}
+
+#so-window.so-outline-on .so-empty {
+  display: none !important;
+}
+
+/* 旧 settings-panel 补丁能力：打开设置时铺满神谕主面板。 */
+#so-settings.open {
+  max-height: 100% !important;
+  flex: 1 1 auto !important;
+}
+
+#so-outline-btn.so-outline-active {
+  color: var(--so-outline-accent);
+  background-color: color-mix(
+    in srgb,
+    var(--so-outline-accent) 16%,
+    transparent
+  );
+  opacity: 1;
+}
+
+.so-outline-template-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.so-outline-template-selector .so-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85em;
+}
+.so-outline-template-selector .so-field > span {
+  opacity: 0.7;
+}
+
+.so-outline-template-selector select,
+#so-outline-template-form input,
+#so-outline-template-form textarea,
+#so-outline-template-form select {
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--SmartThemeBodyColor, #e6e6e6);
+  background-color: var(--black30a, rgba(0, 0, 0, 0.3));
+  border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.16));
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-family: inherit;
+}
+
+.so-outline-template-selector select:focus,
+#so-outline-template-form input:focus,
+#so-outline-template-form textarea:focus,
+#so-outline-template-form select:focus {
+  outline: none;
+  border-color: var(--so-outline-accent);
+}
+
+.so-outline-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.so-outline-template-row {
+  justify-content: space-between;
+}
+.so-outline-row .so-checkbox-field {
+  flex: 1;
+}
+.so-outline-row .so-outline-compact-check {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.so-checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85em;
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.so-checkbox-field input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--so-outline-accent);
+}
+
+.so-btn-secondary {
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.2));
+  border-radius: 8px;
+  color: var(--SmartThemeBodyColor, #e6e6e6);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  font-size: 0.85em;
+}
+
+.so-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: var(--so-accent, var(--so-outline-accent));
+}
+
+.so-btn-secondary i {
+  margin-right: 6px;
+}
+
+/* 管理模板 / 标签补充按钮——样式对齐参谋模式"新建弧线" */
+.so-outline-mini-btn {
+  cursor: pointer;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.76em;
+  color: var(--SmartThemeBodyColor, #e6e6e6);
+  background-color: var(--black30a, rgba(0, 0, 0, 0.3));
+  border: 1px solid var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.18));
+}
+.so-outline-mini-btn:hover { filter: brightness(1.15); }
+
+#so-outline-fix-tags {
+  white-space: nowrap;
+}
+
+.so-outline-image-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 6px;
+  border: 1px solid color-mix(in srgb, var(--so-outline-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--so-outline-accent) 8%, transparent);
+  border-radius: 8px;
+  font-size: 0.82em;
+  overflow: hidden;
+}
+.so-outline-image-thumb {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 5px;
+  flex: 0 0 auto;
+}
+.so-outline-image-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+.so-outline-image-remove {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+}
+
+.so-main-image-attach-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+/* 大纲模式用设置栏自己的附图按钮，主输入区的隐藏避免重复 */
+#so-window.so-outline-on .so-main-image-attach-wrap {
+  display: none;
+}
+
+#so-outline-template-form {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid
+    color-mix(in srgb, var(--so-outline-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--so-outline-accent) 8%, transparent);
+}
+
+#so-outline-template-form .so-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.82em;
+}
+
+#so-outline-template-form .so-field > span {
+  opacity: 0.72;
+}
+
+#so-outline-template-form textarea {
+  resize: vertical;
+  line-height: 1.4;
+  min-height: 120px;
+  font-family: "Consolas", "Monaco", monospace;
+  font-size: 0.85em;
+}
+
+.so-outline-template-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.so-outline-template-actions .so-fix-run-btn {
+  flex: 1 1 auto;
+  min-width: 28%;
+  margin-top: 0;
+  text-align: center;
+}
+.so-outline-template-actions .so-btn-danger {
+  background: rgba(220, 38, 38, 0.2);
+  border-color: rgba(220, 38, 38, 0.4);
+}
+.so-outline-template-actions .so-btn-danger:hover {
+  background: rgba(220, 38, 38, 0.3);
+}
+.so-outline-template-actions .so-btn-danger:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.so-inline-choice-panel {
+  margin: 6px 0;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid
+    color-mix(in srgb, var(--so-outline-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--so-outline-accent) 8%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.so-inline-choice-msg {
+  font-size: 0.85em;
+  line-height: 1.5;
+  white-space: pre-line;
+  opacity: 0.9;
+}
+
+.so-inline-choice-actions {
+  display: flex;
+  gap: 6px;
+}
+.so-inline-choice-actions .so-fix-run-btn {
+  flex: 1;
+  margin-top: 0;
+  text-align: center;
+}
+.so-inline-choice-btn.primary {
+  background: rgba(74, 222, 128, 0.2);
+  color: #4ade80;
+  border-color: #4ade80;
+}
+.so-inline-choice-btn.secondary {
+  background: rgba(59, 130, 246, 0.2);
+  color: #3b82f6;
+  border-color: #3b82f6;
+}
+
+@media (max-width: 600px) {
+  .so-outline-row {
+    flex-direction: row;
+    align-items: center;
+  }
+  .so-outline-action-row .so-checkbox-field {
+    min-width: 0;
+  }
+  .so-outline-action-row .so-checkbox-field span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .so-outline-template-row .so-outline-compact-check {
+    align-self: center;
+  }
+  #so-outline-template-form textarea {
+    min-height: 100px;
+    max-height: 30vh;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "display_name": "故事神谕·大纲版",
+  "loading_order": 101,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "JulyXP3",
+  "version": "1.5.0",
+  "homePage": "",
+  "auto_update": false
+}
