@@ -133,7 +133,7 @@ export async function buildOutlineSend(userText, ctx, api) {
   }
 
   try {
-    const transcript = api.context.buildTranscript(ctx);
+    const transcript = await buildOutlineTranscript(ctx, api);
     if (transcript) parts.push('=== 故事对话记录（最新的在最后）===\n' + transcript);
   } catch (e) {
     console.warn(LOG_PREFIX + '构建故事对话记录失败:', e);
@@ -193,6 +193,32 @@ function toPlainText(content) {
       .join('\n');
   }
   return String(content == null ? '' : content);
+}
+
+// 主聊天输出 → 大纲输入的唯一过滤点：按主聊天同款规则（ST 正则引擎）清洗后再进请求。
+// AI 轮走 AI_OUTPUT（即「主聊天的 ai 输出正则」——如 ARYN-16 只把 <ARYN-正文区> 等内容留下）、
+// 用户轮走 USER_INPUT，与主聊天构建提示词时逐条跑正则一致；不受「应用剧情正则」开关限制
+// （该开关只管主插件自身其它正则用途）。正则引擎不可用时回退到原样记录。
+async function buildOutlineTranscript(ctx, api) {
+  if (api && api.unsafe && typeof api.unsafe.eval === 'function') {
+    try {
+      await api.unsafe.eval('loadRegexEngine()');
+      const turns = await api.unsafe.eval('buildTranscriptTurns(getCtx(), Object.assign({}, getSettings(), { applyRegex: true }), false)');
+      if (Array.isArray(turns) && turns.length) {
+        let bbs = '';
+        try { bbs = await api.unsafe.eval('buildBbsHistorySection(getBbsHistoryText())'); } catch (e) { /* 老版本无柏宝桥 */ }
+        const t = turns.map((l) => l.name + ': ' + l.text).join('\n\n');
+        return [bbs, t].filter(Boolean).join('\n\n');
+      }
+    } catch (e) {
+      console.warn(LOG_PREFIX + '主聊天记录正则过滤失败，回退到默认构建:', e);
+    }
+  }
+  try {
+    return api.context.buildTranscript(ctx);
+  } catch (e) {
+    return '';
+  }
 }
 
 // 按酒馆的多模态消息约定组装用户消息内容：有附件时 content 变数组
